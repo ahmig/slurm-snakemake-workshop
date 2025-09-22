@@ -1,15 +1,10 @@
-ACCESSIONS = [
-    "ERR5709045",
-    "ERR5709318",
-    "ERR5709385",
-    "ERR5708657"
-]
+configfile: "config.yaml"
 
 
 rule all:
     input:
         "output/qc/multiqc",
-        expand("output/mapping/{accession}.sorted.bam", accession=ACCESSIONS)
+        expand("output/mapping/{accession}.sorted.bam", accession=config["ACCESSIONS"])
 
 
 rule qc_fastp:
@@ -27,7 +22,7 @@ rule qc_fastp:
 
 rule qc_multiqc:
     conda: "envs/qc.yaml"
-    input: expand("output/qc/{accession}/fastp.json", accession=ACCESSIONS)
+    input: expand("output/qc/{accession}/fastp.json", accession=config["ACCESSIONS"])
     output: directory("output/qc/multiqc")
     shell: "mkdir -p {output} && multiqc --outdir {output} {input}"
 
